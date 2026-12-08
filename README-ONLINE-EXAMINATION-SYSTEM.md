@@ -48,43 +48,23 @@ Keep MariaDB on localhost or a private network, use HTTPS in production, and use
 ## Activity Diagram
 
 ```mermaid
-flowchart TD
-    Start([Start]) --> Login{Sign in or register}
-    Login -->|Invalid credentials| AuthError[Show error and retry] --> Login
-    Login -->|Valid credentials| Role{Check user role}
-
-    Role -->|Student| Student[Open student dashboard]
-    Role -->|Faculty| Faculty[Open faculty workspace]
-    Role -->|HOD| HOD[Open HOD console]
-
-    Student --> ExamAssigned{Exam assigned and active?}
-    ExamAssigned -->|No| Student
-    ExamAssigned -->|Yes| StartExam[Start timed exam]
-    StartExam --> Answer[Answer questions]
-    Answer --> Autosave[Autosave answers]
-    Autosave --> Submit{Submit exam?}
-    Submit -->|No, time remaining| Answer
-    Submit -->|Yes or time expired| Grade[Auto-grade objective answers]
-    Grade --> SaveAttempt[Save attempt and score]
-    SaveAttempt --> WaitCoding{Coding answers need review?}
-    WaitCoding -->|Yes| FacultyReview[Faculty manually evaluates code]
-    WaitCoding -->|No| HODPublish
-    FacultyReview --> HODPublish{HOD publishes result?}
-    HODPublish -->|No| End([End])
-    HODPublish -->|Yes| Certificate{Score meets 35%?}
-    Certificate -->|No| ResultPublished[Publish result] --> StudentResult[Student views result] --> End
-    Certificate -->|Yes| Issue[Issue Silver, Gold, or Platinum certificate] --> Verify[Generate signed PDF and QR] --> ResultPublished
-
-    Faculty --> FacultyTask{Choose faculty task}
-    FacultyTask -->|Author exam| FacultyExam[Create questions and submit exam] --> End
-    FacultyTask -->|Manage roster| Assignment[Assign or remove students] --> End
-    FacultyTask -->|Attendance| Attendance[Mark attendance and schedule timetable] --> End
-    FacultyTask -->|Evaluate| FacultyReview
-
-    HOD --> HODTask{Choose HOD task}
-    HODTask -->|Review exam| Approve[Approve, reject, or publish exam] --> End
-    HODTask -->|Publish result| HODPublish
-    HODTask -->|Manage users| Manage[Manage faculty and student accounts] --> End
+flowchart LR
+    Start([Start]) --> Login[Sign in]
+    Login --> Role{User role}
+    Role -->|Student| Student[Open dashboard]
+    Role -->|Faculty| Faculty[Create exam / evaluate]
+    Role -->|HOD| HOD[Approve exam / publish result]
+    Faculty --> HOD
+    Student --> Exam{Exam available?}
+    Exam -->|Yes| Attempt[Attempt timed exam]
+    Exam -->|No| End([End])
+    Attempt --> Grade[Submit and grade exam]
+    Grade --> Review[Faculty review / HOD approval]
+    Review --> Result[Publish student result]
+    Result --> Certificate{Score at least 35%?}
+    Certificate -->|Yes| Issue[Generate certificate and QR]
+    Certificate -->|No| End
+    Issue --> End
 ```
 
 ## Exam and Grading Flow
