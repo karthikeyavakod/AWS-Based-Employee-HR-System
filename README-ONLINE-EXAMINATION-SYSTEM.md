@@ -40,23 +40,19 @@ A student can be assigned to multiple faculty members independently. Attendance 
 ## System Architecture
 
 ```mermaid
-flowchart LR
-    Users["Student, faculty,<br/>HOD or administrator"]
-    Security["Apache security and<br/>HTTPS entry"]
-    Apache["Apache HTTP Server 2.4"]
+flowchart TD
+    Users["Students, faculty, HOD"]
+    Apache["Apache 2.4"]
     PHP["PHP 8 application"]
-    Boundary["Sessions, CSRF validation,<br/>role routing"]
-    Logic["Question, exam, grading,<br/>certificate logic"]
-    DB[("MariaDB or MySQL")]
-    Files["Uploads and<br/>generated certificates"]
-    IAM["EC2 IAM instance profile"]
-    S3[("Private Amazon S3 backups")]
+    Logic["Exam, grading and certificate logic"]
+    DB[("MariaDB / MySQL")]
+    Files["Uploads and certificates"]
+    S3[("Private S3 backups")]
 
-    Users -->|HTTPS| Security --> Apache --> PHP
-    PHP --> Boundary --> Logic
-    Logic <-->|Prepared PDO queries| DB
-    Logic <-->|Read/write| Files
-    Logic -. mysqldump backup .-> IAM --> S3
+    Users -->|HTTPS| Apache --> PHP --> Logic
+    Logic --> DB
+    Logic --> Files
+    Logic -. mysqldump .-> S3
 ```
 
 Keep MariaDB on localhost or a private network, use HTTPS in production, and use an IAM role for S3. Do not store AWS access keys in application files.
@@ -64,130 +60,65 @@ Keep MariaDB on localhost or a private network, use HTTPS in production, and use
 ## Data Flow Diagram
 
 ```mermaid
-flowchart LR
+flowchart TD
     Student["Student"]
     Faculty["Faculty"]
-    HOD["HOD / administrator"]
+    HOD["HOD"]
     UI["Browser UI"]
-    Auth["Session and role routing"]
     App["PHP application"]
     DB[("MariaDB / MySQL")]
-    Cert["Certificate and QR service"]
+    Output["Results and certificates"]
 
-    Student -->|Enrollment, answers, requests| UI
-    Faculty -->|Questions, exams, grades| UI
-    HOD -->|Approvals and publication| UI
-    UI -->|HTTPS request| Auth --> App
-    App <-->|Prepared PDO operations| DB
-    App -->|Scores and student data| Cert
-    Cert -->|Certificate ID and QR| App
-    App -->|Result, feedback, or document| UI
+    Student -->|Enroll, answer, view| UI
+    Faculty -->|Create, grade| UI
+    HOD -->|Approve, publish| UI
+    UI --> App --> DB
+    DB --> Output --> UI
 ```
 
 ## Use Case Diagram
 
 ```mermaid
-flowchart LR
+flowchart TD
     Student["Student"]
     Faculty["Faculty"]
-    HOD["HOD / administrator"]
+    HOD["HOD"]
+    StudentUC["Enroll, take exam,<br/>view result, download certificate"]
+    FacultyUC["Create questions and exams,<br/>grade coding answers"]
+    HODUC["Approve exams, publish results,<br/>manage users and audit logs"]
 
-    subgraph "Exam portal"
-        Login(("Register and sign in"))
-        Enroll(("Enroll in course"))
-        Exam(("Take timed exam"))
-        Result(("View result and rank"))
-        Certificate(("Download certificate"))
-    end
-
-    subgraph "Faculty operations"
-        Questions(("Create question bank"))
-        Schedule(("Create scheduled exam"))
-        Attendance(("Manage attendance"))
-        Timetable(("Manage timetable"))
-        Grade(("Evaluate coding answers"))
-        Reports(("View assigned-student reports"))
-    end
-
-    subgraph "Administration"
-        Approval(("Approve or reject exam"))
-        Publish(("Publish result"))
-        Users(("Manage users and departments"))
-        Audit(("Review audit logs"))
-        Backup(("Maintain S3 backups"))
-    end
-
-    Student --> Login
-    Student --> Enroll
-    Student --> Exam
-    Student --> Result
-    Student --> Certificate
-
-    Faculty --> Login
-    Faculty --> Questions
-    Faculty --> Schedule
-    Faculty --> Attendance
-    Faculty --> Timetable
-    Faculty --> Grade
-    Faculty --> Reports
-
-    HOD --> Login
-    HOD --> Approval
-    HOD --> Publish
-    HOD --> Users
-    HOD --> Audit
-    HOD --> Backup
+    Student --> StudentUC
+    Faculty --> FacultyUC
+    HOD --> HODUC
+    StudentUC --> FacultyUC
+    FacultyUC --> HODUC
 ```
 
 ## Exam and Grading Sequence
 
 ```mermaid
-sequenceDiagram
-    actor Student
-    actor Faculty
-    actor HOD
-    participant UI as Browser UI
-    participant App as PHP Application
-    participant DB as MariaDB or MySQL
-    participant Cert as Certificate Service
+flowchart TD
+    Create["Faculty creates exam"]
+    Submit["Submit for HOD approval"]
+    Approve["HOD approves exam"]
+    Student["Student takes timed exam"]
+    Save["Autosave answers"]
+    SubmitExam["Submit or time expires"]
+    Objective["Objective answers graded"]
+    Coding{"Coding answers?"}
+    Manual["Faculty grades coding"]
+    Publish["HOD publishes result"]
+    Eligible{"Score at least 35%?"}
+    Certificate["Generate and verify certificate"]
 
-    Faculty->>UI: Create exam and questions
-    UI->>App: Submit exam
-    App->>DB: Save draft exam
-    DB-->>App: Exam saved
-    Faculty->>UI: Submit for approval
-    UI->>App: Approval request
-    App->>DB: Set pending approval
-    HOD->>UI: Review exam
-    HOD->>UI: Approve exam
-    UI->>App: Approved exam
-    App->>DB: Publish approved exam
-
-    Student->>UI: Open exam
-    UI->>App: Validate role and time window
-    App->>DB: Load exam and questions
-    DB-->>App: Exam data
-    App-->>UI: Start timer
-
-    loop Answer autosave
-        Student->>UI: Answer question
-        UI->>App: Autosave answer
-        App->>DB: Save answer
-    end
-
-    Student->>UI: Submit exam
-    UI->>App: Final submission
-    App->>DB: Save submission and objective scores
-    App-->>Student: Submission confirmation
-    Faculty->>UI: Review coding answers
-    UI->>App: Manual grade
-    App->>DB: Save manual score
-    HOD->>UI: Publish result
-    UI->>App: Publish result
-    App->>DB: Update and publish result
-    App->>Cert: Issue eligible certificate
-    Cert-->>App: Certificate ID and QR
-    App-->>Student: Result and certificate
+    Create --> Submit --> Approve --> Student
+    Student --> Save --> SubmitExam --> Objective --> Coding
+    Coding -->|Yes| Manual --> Publish
+    Coding -->|No| Publish
+    Publish --> Eligible
+    Eligible -->|Yes| Certificate
+    Eligible -->|No| End(["End"])
+    Certificate --> End
 ```
 
 ## Activity Diagram
@@ -227,22 +158,24 @@ flowchart TD
 ## Core Database ERD
 
 ```mermaid
-erDiagram
-    USERS }o--o{ DEPARTMENTS : "belongs_to"
-    USERS }o--o{ FACULTY_STUDENT : "faculty_or_student"
-    DEPARTMENTS ||--o{ COURSES : "offers"
-    COURSES ||--o{ EXAMS : "scheduled_for"
-    USERS ||--o{ EXAMS : "created_by_faculty"
-    EXAMS ||--o{ QUESTIONS : "contains"
-    EXAMS ||--o{ EXAM_ATTEMPTS : "attempted_by"
-    USERS ||--o{ EXAM_ATTEMPTS : "student_attempt"
-    EXAM_ATTEMPTS ||--o{ ANSWERS : "contains"
-    QUESTIONS ||--o{ ANSWERS : "answered_as"
-    USERS ||--o{ ATTENDANCE : "student_or_faculty"
-    COURSES ||--o{ TIMETABLE : "has_events"
-    FACULTY_STUDENT }o--|| USERS : "assignments"
-    EXAM_ATTEMPTS ||--o| RESULTS : "graded_as"
-    USERS ||--o{ CERTIFICATES : "receives"
+flowchart TD
+    Users["Users"]
+    Departments["Departments"]
+    Courses["Courses"]
+    Exams["Exams and questions"]
+    Attempts["Exam attempts and answers"]
+    Results["Results"]
+    Certificates["Certificates"]
+    Operations["Attendance and timetable"]
+
+    Users --> Departments
+    Departments --> Courses
+    Courses --> Exams
+    Exams --> Attempts
+    Attempts --> Results
+    Results --> Certificates
+    Users --> Operations
+    Courses --> Operations
 ```
 
 ## AWS Deployment Diagram
