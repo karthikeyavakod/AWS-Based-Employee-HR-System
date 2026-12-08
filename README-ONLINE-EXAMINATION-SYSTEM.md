@@ -48,22 +48,19 @@ Keep MariaDB on localhost or a private network, use HTTPS in production, and use
 ## Activity Diagram
 
 ```mermaid
-flowchart LR
+flowchart TD
     Start([Start]) --> Login[Sign in]
-    Login --> Role{User role}
-    Role -->|Student| Student[Open dashboard]
-    Role -->|Faculty| Faculty[Create exam / evaluate]
-    Role -->|HOD| HOD[Approve exam / publish result]
-    Faculty --> HOD
-    Student --> Exam{Exam available?}
-    Exam -->|Yes| Attempt[Attempt timed exam]
-    Exam -->|No| End([End])
-    Attempt --> Grade[Submit and grade exam]
-    Grade --> Review[Faculty review / HOD approval]
-    Review --> Result[Publish student result]
-    Result --> Certificate{Score at least 35%?}
-    Certificate -->|Yes| Issue[Generate certificate and QR]
-    Certificate -->|No| End
+    Login --> Role{Role?}
+    Role -->|Student| Exam[Take exam]
+    Role -->|Faculty| Create[Create exam]
+    Role -->|HOD| Approve[Approve exam]
+    Create --> Approve
+    Approve --> Exam
+    Exam --> Submit[Submit / grade]
+    Submit --> Result[Publish result]
+    Result --> Certificate{Score >= 35%?}
+    Certificate -->|Yes| Issue[Generate certificate]
+    Certificate -->|No| End([End])
     Issue --> End
 ```
 
