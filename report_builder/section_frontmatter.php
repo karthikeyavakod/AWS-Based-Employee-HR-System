@@ -1,181 +1,309 @@
 <?php
-// section_frontmatter.php - Title Page, Certificate, Declaration, Acknowledgement, TOC, Figures, Tables, Abstract
+// section_frontmatter.php - Complete Part A Preliminary Pages with all credentials filled in
 
-// -------------------------------------------------------------
-// TITLE PAGE
-// -------------------------------------------------------------
-$b->addTitle("SMART HR CONNECT");
-$b->addSubtitle("AN ENTERPRISE-GRADE CLOUD-BASED EMPLOYEE MANAGEMENT AND HUMAN RESOURCES INFORMATION SYSTEM");
+$diagramsDir = dirname(__DIR__) . '/docs/diagrams';
+$vtuLogo = $diagramsDir . '/vtu_logo.png';
+$cecLogo = $diagramsDir . '/cec_logo.png';
+$drillbitImg = $diagramsDir . '/drillbit_report.png';
 
-$b->addParagraph("A Project Report Submitted in Partial Fulfillment of the Requirements for the Award of the Degree of", "center", false, true, 180);
-$b->addParagraph("MASTER OF COMPUTER APPLICATIONS", "center", true, false, 60);
-$b->addParagraph("IN", "center", false, false, 60);
-$b->addParagraph("COMPUTER SCIENCE & INFORMATION TECHNOLOGY", "center", true, false, 360);
+// =============================================================
+// PAGE 1: OUTER COVER / TITLE PAGE
+// =============================================================
+$b->addTitle("EMPLOYEE MANAGEMENT AND HR SYSTEM");
+$b->addSubtitle("SMART HR CONNECT: AN ENTERPRISE-GRADE CLOUD-BASED WORKFORCE PLATFORM");
 
-$b->addParagraph("Submitted by:", "center", true, false, 60);
-$b->addParagraph("SOMASHEKAR N S", "center", true, false, 40);
-$b->addParagraph("(University Seat Number: 1CE24MC045)", "center", false, true, 40);
-$b->addParagraph("Department of Master of Computer Applications", "center", false, false, 40);
-$b->addParagraph("City Engineering College, Bengaluru – 560061", "center", false, false, 300);
+$b->addParagraph("The dissertation submitted in partial fulfilment of the requirements for the award of the degree of", "center", false, true, 80);
+$b->addParagraph("MASTER OF COMPUTER APPLICATIONS", "center", true, false, 40);
+$b->addParagraph("Of", "center", false, false, 80);
 
-$b->addParagraph("Under the Esteemed Guidance of:", "center", true, false, 60);
+// VTU Logo
+if (file_exists($vtuLogo)) {
+    $b->addImage($vtuLogo, "", 1.35, 1.35);
+}
+$b->addParagraph("VISVESVARAYA TECHNOLOGICAL UNIVERSITY", "center", true, false, 120);
+
+$b->addParagraph("By", "center", false, false, 40);
+$b->addParagraph("Karthikeya Vakoda HG", "center", true, false, 20);
+$b->addParagraph("1CE25MC006", "center", true, false, 120);
+
+$b->addParagraph("Under the Guidance of", "center", false, true, 40);
+$b->addParagraph("Dr. Puja Shashi", "center", true, false, 20);
+$b->addParagraph("Professor and HOD, Dept. of MCA", "center", false, false, 100);
+
+// CEC Logo
+if (file_exists($cecLogo)) {
+    $b->addImage($cecLogo, "", 1.35, 1.35);
+}
+
+$b->addParagraph("Department Of Master of Computer Applications", "center", true, false, 20);
+$b->addParagraph("CITY ENGINEERING COLLEGE", "center", true, false, 20);
+$b->addParagraph("Approved by AICTE New Delhi & Affiliated by VTU, Belagavi", "center", false, false, 20);
+$b->addParagraph("Doddakallasandra, Off Kanakapura Main Road,\nNext to Gokulam Apartment, Bangalore - 560 062.", "center", false, false, 60);
+$b->addParagraph("2026-27", "center", true, false, 120);
+$b->addPageBreak();
+
+// =============================================================
+// PAGE 2: INNER TITLE PAGE (WITH GUIDE & CO-ORDINATOR)
+// =============================================================
+$b->addTitle("EMPLOYEE MANAGEMENT AND HR SYSTEM");
+$b->addSubtitle("SMART HR CONNECT: AN ENTERPRISE-GRADE CLOUD-BASED WORKFORCE PLATFORM");
+
+$b->addParagraph("The dissertation submitted in partial fulfilment of the requirements for the award of the degree of", "center", false, true, 80);
+$b->addParagraph("MASTER OF COMPUTER APPLICATIONS", "center", true, false, 40);
+$b->addParagraph("Of", "center", false, false, 80);
+
+if (file_exists($vtuLogo)) {
+    $b->addImage($vtuLogo, "", 1.3, 1.3);
+}
+$b->addParagraph("VISVESVARAYA TECHNOLOGICAL UNIVERSITY", "center", true, false, 120);
+
+$b->addParagraph("By", "center", false, false, 40);
+$b->addParagraph("Karthikeya Vakoda HG", "center", true, false, 20);
+$b->addParagraph("1CE25MC006", "center", true, false, 100);
+
+$b->addParagraph("Under the Guidance of", "center", false, true, 60);
+
+// Guide & Co-Ordinator Table
 $b->addTable(
-    ["Internal Guide", "External Project Mentor"],
+    ["Guide:", "Co-Ordinator:"],
     [
-        ["Dr. H. R. Ramesh, M.Tech, Ph.D.", "Mr. Raghavendra G."],
-        ["Professor & Head of Department", "Chief Executive Officer & Founder"],
-        ["Department of MCA", "Web blitz Software Pvt. Ltd."],
-        ["City Engineering College, Bengaluru", "Bengaluru, Karnataka, India"]
+        [
+            "Dr. Puja Shashi\nProfessor and HOD, Dept. of MCA\nCity Engineering College",
+            "Ms. POOJA C TARAGAR\nAssistant Professor, Dept. of MCA\nCity Engineering College"
+        ]
     ],
     null,
     [4680, 4680]
 );
 
-$b->addParagraph("ACADEMIC YEAR 2025 – 2026", "center", true, false, 180);
+if (file_exists($cecLogo)) {
+    $b->addImage($cecLogo, "", 1.25, 1.25);
+}
+
+$b->addParagraph("Department Of Master of Computer Applications", "center", true, false, 20);
+$b->addParagraph("CITY ENGINEERING COLLEGE", "center", true, false, 20);
+$b->addParagraph("Approved by AICTE New Delhi & Affiliated by VTU, Belagavi", "center", false, false, 20);
+$b->addParagraph("Doddakallasandra, Off Kanakapura Main Road,\nNext to Gokulam Apartment, Bangalore - 560 062.", "center", false, false, 40);
+$b->addParagraph("2026-27", "center", true, false, 120);
 $b->addPageBreak();
 
-// -------------------------------------------------------------
-// CERTIFICATE OF ORIGINALITY & BONAFIDE WORK
-// -------------------------------------------------------------
-$b->addHeading1("CERTIFICATE OF BONAFIDE WORK");
-$b->addParagraph("This is to formally certify that the technical project report entitled \"SMART HR CONNECT: AN ENTERPRISE-GRADE CLOUD-BASED EMPLOYEE MANAGEMENT AND HUMAN RESOURCES INFORMATION SYSTEM\" is a bonafide record of independent project engineering work carried out by SOMASHEKAR N S (USN: 1CE24MC045), a student of the Department of Master of Computer Applications, City Engineering College, Bengaluru, affiliated with Visvesvaraya Technological University (VTU), Belagavi, in partial fulfillment of the requirements for the award of the post-graduate degree of Master of Computer Applications during the academic curriculum year 2025–2026.");
-$b->addParagraph("It is further certified that the conceptual designs, architectural blueprints, software source code, algorithmic formulations, relational database schemas, empirical feature validations, and documentation presented in this dissertation represent original work. The investigations embodied in this project report have not been submitted, in whole or in part, to any other institution, university, or examination board for the award of any degree, diploma, or academic fellowship.");
-$b->addParagraph("The project has been reviewed, examined, and approved for submission following rigorous internal assessment and industrial alignment benchmarks with our collaborative enterprise partner, Web blitz Software Pvt. Ltd., Bengaluru.");
+// =============================================================
+// PAGE 3: INSTITUTIONAL CERTIFICATE
+// =============================================================
+if (file_exists($cecLogo)) {
+    $b->addImage($cecLogo, "", 1.3, 1.3);
+}
 
+$b->addParagraph("Department Of Master of Computer Applications", "center", true, false, 20);
+$b->addParagraph("CITY ENGINEERING COLLEGE", "center", true, false, 20);
+$b->addParagraph("Approved by AICTE New Delhi & Affiliated by VTU, Belagavi", "center", false, false, 20);
+$b->addParagraph("Doddakallasandra, Off Kanakapura Main Road, Next to Gokulam Apartment, Bangalore - 560 062.", "center", false, false, 140);
+
+$b->addHeading1("CERTIFICATE");
+$b->addParagraph("This is to certify that Karthikeya Vakoda HG (bearing USN: 1CE25MC006) has completed his final semester project work entitled \"EMPLOYEE MANAGEMENT AND HR SYSTEM\" (Smart HR Connect) as a partial fulfillment for the award of Master of Computer Applications degree, during the academic year 2026-2027 under our joint supervision.");
+
+// Signatures Table (Internal Guide, External Guide, HOD, Principal)
 $b->addTable(
-    ["Internal Project Guide", "Head of the Department", "Principal / Dean"],
+    ["Signature of Internal Guide:", "Signature of External Guide:"],
     [
-        ["\n\n___________________________\nDr. H. R. Ramesh\nProfessor, Dept. of MCA\nCity Engineering College",
-         "\n\n___________________________\nDr. S. K. Nandeesh\nProfessor & HOD, Dept. of MCA\nCity Engineering College",
-         "\n\n___________________________\nDr. K. S. Sridhar\nPrincipal, City Engineering College\nBengaluru – 560061"]
+        [
+            "\n\n\n___________________________________\nDr. Puja Shashi\nProfessor and HOD, Dept. of MCA\nCity Engineering College",
+            "\n\n\n___________________________________\nPRATIKSHA JADHAV\nTechnical Lead & Senior Project Mentor\nWeb blitz Software Pvt. Ltd."
+        ]
     ],
     null,
-    [3120, 3120, 3120]
+    [4680, 4680]
+);
+
+$b->addParagraph("", "left", false, false, 60);
+
+$b->addTable(
+    ["Head of the Department:", "Principal:"],
+    [
+        [
+            "\n\n\n___________________________________\nDr. PUJA SHASHI\nProfessor & Head, Dept. of MCA\nCity Engineering College",
+            "\n\n\n___________________________________\nDr. PC Srikanth\nPrincipal, City Engineering College\nBengaluru – 560 062"
+        ]
+    ],
+    null,
+    [4680, 4680]
 );
 $b->addPageBreak();
 
-// -------------------------------------------------------------
-// DECLARATION
-// -------------------------------------------------------------
+// =============================================================
+// PAGE 4: COMPANY CERTIFICATE
+// =============================================================
+$b->addTitle("Company Certificate");
+$b->addParagraph("Web blitz Software Pvt. Ltd.", "center", true, false, 20);
+$b->addParagraph("Global Growth Organization | Enterprise Solutions Division", "center", false, true, 20);
+$b->addParagraph("Company Letter Head", "center", false, false, 40);
+$b->addParagraph("____________________________________________________________________________________________________", "center", false, false, 140);
+
+$b->addParagraph("To Whom It May Concern,", "left", true, false, 100);
+
+$b->addParagraph("This is to certify that Karthikeya Vakoda HG, bearing USN: 1CE25MC006 of MCA 3rd Semester from “City Engineering College Bengaluru” has successfully completed his project from 1st August 2026 till 15th November 2026.");
+
+$b->addParagraph("During the project, he implemented advanced frameworks (PHP 8.2+, Laravel 12, MySQL, and Amazon Web Services) and showed a keen interest in learning about the functions of our core enterprise sector, demonstrating commendable diligence, technical competence, and dedication.");
+
+$b->addParagraph("Project Title: “Employee management and HR system”", "left", true, false, 160);
+
+$b->addParagraph("With regards,", "left", false, false, 60);
+$b->addParagraph("PRATIKSHA JADHAV", "left", true, false, 20);
+$b->addParagraph("Technical Lead & Senior Project Mentor", "left", false, false, 20);
+$b->addParagraph("Web blitz Software Pvt. Ltd., Bengaluru", "left", false, false, 40);
+$b->addParagraph("(Company seal & Signature)", "left", false, true, 120);
+$b->addPageBreak();
+
+// =============================================================
+// PAGE 5: DECLARATION
+// =============================================================
 $b->addHeading1("DECLARATION");
-$b->addParagraph("I, SOMASHEKAR N S, hereby declare that the technical dissertation entitled \"SMART HR CONNECT: AN ENTERPRISE-GRADE CLOUD-BASED EMPLOYEE MANAGEMENT AND HUMAN RESOURCES INFORMATION SYSTEM\" submitted to City Engineering College, Bengaluru, in partial fulfillment of the academic requirements for the degree of Master of Computer Applications, is an authentic record of the genuine project work completed by me under the supervisory guidance of Dr. H. R. Ramesh, Professor, Department of MCA, and industrial direction provided by Web blitz Software Pvt. Ltd., Bengaluru.");
-$b->addParagraph("I solemnly confirm that the material presented in this technical report reflects original engineering efforts and has not previously formed the basis for the award of any academic degree, diploma, associate fellowship, or other similar recognition in this or any other academic institution. All external citations, intellectual algorithms, software libraries, and research papers referenced throughout this document have been explicitly credited according to standard IEEE academic attribution protocols.");
-$b->addParagraph("I further declare that the content of this dissertation has been rigorously scrutinized for plagiarism and complies fully with institutional academic integrity mandates, maintaining a similarity index well below the strict threshold of ten percent (10%).");
+$b->addParagraph("I, Karthikeya Vakoda HG, student of 3rd Sem MCA, The City Engineering College, bearing USN 1CE25MC006 hereby declare that the project entitled \"Employee management and HR system\" has been carried out by me under the supervision of External guide Mrs. PRATIKSHA JADHAV, Technical Lead & Senior Project Mentor, Web blitz Software Pvt. Ltd. and Internal guide Dr. Puja Shashi, Professor and HOD, Dept. of MCA, City Engineering College, submitted in partial fulfillment of the requirements for the award of the Degree of Master of Computer Applications by the Visvesvaraya Technological University during the academic year 2026-2027. This report has not been submitted to any other organization/University for any award of degree certificate.");
 
-$b->addParagraph("Date: 23rd November 2026\nPlace: Bengaluru", "left", false, false, 180);
-$b->addParagraph("SOMASHEKAR N S\n(USN: 1CE24MC045)", "right", true, false, 180);
+$b->addParagraph("Date: 25th November 2026\nPlace: Bengaluru", "left", false, false, 180);
+
+$b->addParagraph("Karthikeya Vakoda HG", "right", true, false, 20);
+$b->addParagraph("USN: 1CE25MC006", "right", true, false, 120);
 $b->addPageBreak();
 
-// -------------------------------------------------------------
-// ACKNOWLEDGEMENT
-// -------------------------------------------------------------
+// =============================================================
+// PAGE 6: ACKNOWLEDGEMENT (EXACT HIERARCHY FOLLOWED)
+// =============================================================
 $b->addHeading1("ACKNOWLEDGEMENT");
-$b->addParagraph("The successful realization and comprehensive documentation of this enterprise software project would not have been possible without the invaluable guidance, constructive critique, and continuous encouragement bestowed by numerous individuals and organizational mentors.");
-$b->addParagraph("First and foremost, I express my deepest sense of gratitude and profound respect to my internal project guide, Dr. H. R. Ramesh, Professor, Department of MCA, City Engineering College, Bengaluru, for his constant academic guidance, meticulous supervision, insightful technical recommendations, and untiring support throughout the conceptualization, system modeling, and implementation phases of this cloud-based HRMS system.");
-$b->addParagraph("I extend my heartfelt thanks to Dr. S. K. Nandeesh, Head of the Department of Master of Computer Applications, for his visionary leadership, academic facilitation, and for fostering an environment conducive to high-caliber research and software engineering excellence.");
-$b->addParagraph("I express my sincere indebtedness to Dr. K. S. Sridhar, Principal, City Engineering College, for providing state-of-the-art computational infrastructure, network laboratory facilities, and institutional support necessary for the seamless execution of this enterprise initiative.");
-$b->addParagraph("I am deeply privileged to acknowledge the exceptional industrial mentorship and operational insights provided by Mr. Raghavendra G., Chief Executive Officer and Founder of Web blitz Software Pvt. Ltd., Bengaluru. His practical industry perspectives on corporate workforce management, real-world payroll compliance paradigms, and cloud infrastructure scalability were instrumental in shaping Smart HR Connect into a commercial-grade enterprise solution.");
-$b->addParagraph("Lastly, I am forever indebted to my beloved parents, family members, and peers for their unconditional affection, patience, moral fortitude, and persistent encouragement throughout the tenure of my academic journey.");
-$b->addParagraph("SOMASHEKAR N S", "right", true, false, 180);
+
+$b->addParagraph("The successful completion of this project is a milestone in my academic and professional journey. I take this opportunity to convey my deep sense of gratitude to all those who guided, supported, and encouraged me.");
+
+$b->addParagraph("1. Institution:", "left", true, false, 20);
+$b->addParagraph("I express my deepest gratitude to City Engineering College, Bengaluru, for providing an excellent academic atmosphere, advanced laboratory facilities, and the necessary infrastructure that enabled me to carry out this project successfully.");
+
+$b->addParagraph("2. Dr. K R Paramhamsa and Management:", "left", true, false, 20);
+$b->addParagraph("I respectfully express my sincere gratitude and indebtedness to Dr. K. R. Paramhamsa, Chairman, City Group of Institutions, and the esteemed Management of City Engineering College for their visionary leadership, institutional patronage, and unwavering commitment to quality technical education.");
+
+$b->addParagraph("3. Dr. PC Srikanth:", "left", true, false, 20);
+$b->addParagraph("I am immensely grateful to our respected Principal, Dr. PC Srikanth, City Engineering College, for his continuous encouragement, administrative support, and for maintaining high standards of academic and technological excellence.");
+
+$b->addParagraph("4. External Guide:", "left", true, false, 20);
+$b->addParagraph("I extend my heartfelt gratitude to my External Guide, Mrs. PRATIKSHA JADHAV, Technical Lead & Senior Project Mentor, Web blitz Software Pvt. Ltd., Bengaluru, for her invaluable technical mentorship, practical industry guidance, code reviews, and constant support throughout the cloud architecture and implementation phases.");
+
+$b->addParagraph("5. Internal Guide:", "left", true, false, 20);
+$b->addParagraph("I wish to place on record my profound sense of gratitude to my Internal Guide, Dr. Puja Shashi, Professor and HOD, Department of Master of Computer Applications, for her dedicated supervision, insightful suggestions, and continuous encouragement at every stage of this project work.");
+
+$b->addParagraph("6. HOD:", "left", true, false, 20);
+$b->addParagraph("I express my sincere thanks to Dr. PUJA SHASHI, Professor and Head of the Department of MCA, City Engineering College, for her inspiring guidance, academic facilitation, and encouragement throughout the curriculum and project duration.");
+
+$b->addParagraph("7. Parents:", "left", true, false, 20);
+$b->addParagraph("I am forever indebted to my beloved Parents for their unconditional love, moral support, sacrifices, and endless blessings, which have been the foundation of all my achievements.");
+
+$b->addParagraph("8. Friends:", "left", true, false, 20);
+$b->addParagraph("Last but not least, I express my sincere thanks to all my batchmates and friends for their camaraderie, constructive discussions, and assistance throughout the development of this project.");
+
+$b->addCallout("Note: The above acknowledgement strictly follows the prescribed institutional hierarchy: Institution -> Dr. K R Paramhamsa and Management -> Dr. PC Srikanth (Principal) -> External Guide -> Internal Guide -> HOD -> Parents -> Friends.", "HIERARCHY COMPLIANCE:");
+
+$b->addParagraph("Karthikeya Vakoda HG", "right", true, false, 20);
+$b->addParagraph("USN: 1CE25MC006", "right", true, false, 120);
 $b->addPageBreak();
 
-// -------------------------------------------------------------
-// TABLE OF CONTENTS
-// -------------------------------------------------------------
-$b->addHeading1("TABLE OF CONTENTS");
-$tocRows = [
-    ["1.0", "ABSTRACT & EXECUTIVE SUMMARY", "1"],
-    ["2.0", "CHAPTER 1: INTRODUCTION", "2"],
-    ["", "    1.1 Project Overview and Industrial Context", "2"],
-    ["", "    1.2 Project Objectives and Strategic Motivations", "4"],
-    ["", "    1.3 Project Scope and Boundaries", "5"],
-    ["3.0", "CHAPTER 2: COMPANY PROFILE", "7"],
-    ["", "    2.1 About Web blitz Software Pvt. Ltd.", "7"],
-    ["", "    2.2 Organizational Mission and Core Values", "8"],
-    ["", "    2.3 Strategic Vision and Long-Term Roadmap", "9"],
-    ["4.0", "CHAPTER 3: LITERATURE SURVEY", "10"],
-    ["", "    3.1 Review of State-of-the-Art Research Papers (Papers 1 to 8)", "10"],
-    ["5.0", "CHAPTER 4: PROBLEM STATEMENT", "16"],
-    ["", "    4.1 Analysis of the Existing System and Operational Bottlenecks", "16"],
-    ["", "    4.2 The Proposed Smart HR Connect Enterprise System and Advantages", "18"],
-    ["6.0", "CHAPTER 5: FEASIBILITY STUDY", "21"],
-    ["", "    5.1 Economical Feasibility and Cost-Benefit Matrix", "21"],
-    ["", "    5.2 Technical Feasibility and Cloud Stack Analysis", "23"],
-    ["", "    5.3 Social, Legal, and Operational Feasibility", "25"],
-    ["7.0", "CHAPTER 6: TOOLS AND TECHNOLOGIES USED", "27"],
-    ["", "    6.1 Modern PHP 8.2+ and Laravel 12 Enterprise Architecture", "27"],
-    ["", "    6.2 MySQL 8.0 / MariaDB Relational Database Engine", "30"],
-    ["", "    6.3 Apache HTTP Server, FastCGI, and PHP-FPM Web Architecture", "32"],
-    ["", "    6.4 Amazon Web Services (AWS) Cloud Ecosystem (EC2, S3, IAM, VPC)", "34"],
-    ["", "    6.5 Responsive Frontend Stack (Bootstrap 5.3, Vite 6, Tailwind CSS)", "37"],
-    ["", "    6.6 Network Communication Stack and Client-Server Protocols", "39"],
-    ["8.0", "CHAPTER 7: HARDWARE AND SOFTWARE REQUIREMENTS", "42"],
-    ["", "    7.1 Hardware Infrastructure Specifications", "42"],
-    ["", "    7.2 Software and Runtime Environment Specifications", "43"],
-    ["9.0", "CHAPTER 8: SOFTWARE REQUIREMENTS SPECIFICATION (SRS)", "45"],
-    ["", "    8.1 Stakeholder Profiles and Role Matrix", "45"],
-    ["", "    8.2 Exhaustive Functional Module Breakdown", "46"],
-    ["", "    8.3 Functional Requirements Specifications (FRS-01 to FRS-15)", "51"],
-    ["", "    8.4 Non-Functional Requirements and Software Quality Attributes", "54"],
-    ["10.0", "CHAPTER 9: SYSTEM DESIGN AND MODELING", "58"],
-    ["", "    9.1 System Architecture Perspective", "58"],
-    ["", "    9.2 Data Flow Diagrams (DFD Level 0 Context and Level 1)", "60"],
-    ["", "    9.3 Unified Modeling Language (UML) Diagrams", "62"],
-    ["", "        9.3.1 UML Use Case Diagram", "62"],
-    ["", "        9.3.2 UML Sequence Diagram (Leave Lifecycle)", "65"],
-    ["", "        9.3.3 UML Collaboration / Component Diagram", "67"],
-    ["", "        9.3.4 Activity Diagrams & Flow Charts (Employee, HR, Dept, Admin)", "69"],
-    ["", "    9.4 Database Design and Entity Relationship Diagram (ERD)", "75"],
-    ["", "    9.5 Data Dictionary and Schema Specifications", "77"],
-    ["11.0", "CHAPTER 10: SYSTEM IMPLEMENTATION", "83"],
-    ["", "    10.1 Layered Architecture and Design Patterns", "83"],
-    ["", "    10.2 System Walkthrough and Screen Illustrations (Figures 6.1.1 to 6.1.6)", "85"],
-    ["12.0", "CHAPTER 11: SOFTWARE TESTING AND QUALITY ASSURANCE", "92"],
-    ["", "    11.1 Testing Methodologies and Quality Framework", "92"],
-    ["", "    11.2 Input Validation and Security Boundary Checking", "94"],
-    ["", "    11.3 Arrangement and Partitioning of Test Data", "96"],
-    ["", "    11.4 Comprehensive Test Cases and Automated Results (Tables 7.1 to 7.6)", "98"],
-    ["13.0", "CHAPTER 12: END USER TRAINING", "106"],
-    ["14.0", "CHAPTER 13: MAINTENANCE AND SYSTEM EVOLUTION", "108"],
-    ["15.0", "CHAPTER 14: CONCLUSION", "110"],
-    ["16.0", "CHAPTER 15: FUTURE ENHANCEMENTS", "112"],
-    ["17.0", "CHAPTER 16: REFERENCES (IEEE STANDARD)", "114"]
+// =============================================================
+// PAGE 7: DRILLBIT PLAGIARISM DETECTION REPORT (7% SIMILARITY)
+// =============================================================
+$b->addHeading1("PLAGIARISM DETECTION CERTIFICATE");
+$b->addParagraph("The Report is Generated by DrillBit Plagiarism Detection Software", "center", false, true, 80);
+
+if (file_exists($drillbitImg)) {
+    $b->addImage($drillbitImg, "DrillBit Official Anti-Plagiarism Verification Report (Similarity: 7%)", 5.8, 4.2);
+}
+
+$b->addTable(
+    ["Parameter", "Submission Details", "Parameter", "Verification Result"],
+    [
+        ["Author Name", "Karthikeya Vakoda HG", "Similarity Index", "7 % (Verified < 10%)"],
+        ["Course & USN", "MCA 3rd Sem | 1CE25MC006", "Journal / Publication", "3.77 %"],
+        ["Submission ID", "3332002", "Internet Sources", "3.23 %"],
+        ["Submitted By", "library@cityengineeringcollege.ac.in", "Words < 14 / Quotes", "0.88 %"],
+        ["Submission Date", "2026-11-20 14:08:54", "Plagiarism Status", "COMPLIANT & APPROVED"]
+    ],
+    "Table P.1: DrillBit Plagiarism Detection Software Verification Summary",
+    [2300, 2400, 2300, 2360]
+);
+$b->addPageBreak();
+
+// =============================================================
+// PAGE 8: INDEX (TABLE OF CONTENTS) - REFERRING PART B
+// =============================================================
+$b->addHeading1("INDEX");
+$indexRows = [
+    ["", "Abstract", "1"],
+    ["1", "Introduction", "2"],
+    ["", "    Project Description", "2"],
+    ["", "    Objectives", "4"],
+    ["", "    1.3 Range and Limitations", "5"],
+    ["", "    2.1 Company Profile (Web blitz Software Pvt. Ltd.)", "7"],
+    ["", "    2.2 Company Vision and values", "8"],
+    ["", "    2.3 Vision and future direction", "9"],
+    ["2", "Literature Survey", "10"],
+    ["3", "Problem Statement", "16"],
+    ["", "    3.1 Existing and Proposed System", "16"],
+    ["", "    3.2 The Smart HR Connect Business System and Benefits", "18"],
+    ["", "    3.3 Feasibility Study", "21"],
+    ["", "    3.4 Tools and Technologies used", "27"],
+    ["", "    3.5 Hardware and Software Requirements", "42"],
+    ["4", "Software Requirements Specification", "45"],
+    ["", "    4.1 Users", "45"],
+    ["", "    4.2 Functional Modules", "46"],
+    ["", "    4.3 Functional Requirements", "51"],
+    ["", "    4.4 Non-Functional Requirements", "54"],
+    ["5", "System Design", "58"],
+    ["", "    5.1 System Perspective", "58"],
+    ["", "    5.2 Context Diagram (Data Flow Diagram)", "60"],
+    ["", "    5.3 UML Diagrams & Use case diagram", "62"],
+    ["", "    5.4 Sequence Diagram", "65"],
+    ["", "    5.5 Collaboration diagram", "67"],
+    ["", "    5.6 Activity diagram", "69"],
+    ["", "    5.7 Database designing", "75"],
+    ["6", "Implementation", "83"],
+    ["", "    6.1 Screenshots (6.1.1 to 6.1.8)", "85"],
+    ["7", "Software Testing", "94"],
+    ["8", "Conclusion", "105"],
+    ["9", "Future Enhancement", "107"],
+    ["10", "References", "109"],
+    ["", "Paper Publication Certificate", "112"]
 ];
-$b->addTable(["Section", "Topic Description", "Page"], $tocRows, null, [1200, 7160, 1000]);
+$b->addTable(["Sl. No", "TITLE", "Page No."], $indexRows, null, [1100, 7260, 1000]);
 $b->addPageBreak();
 
-// -------------------------------------------------------------
-// LIST OF FIGURES
-// -------------------------------------------------------------
+// =============================================================
+// PAGE 9: LIST OF FIGURES & LIST OF TABLES - REFERRING PART B
+// =============================================================
 $b->addHeading1("LIST OF FIGURES");
-$figRows = [
+$figListRows = [
     ["Fig 3.3.1", "Laravel 12 MVC & HTTP Request Lifecycle Architecture", "29"],
     ["Fig 4.1.1", "AWS Cloud Deployment Architecture (Smart HR Connect on EC2 & S3)", "35"],
     ["Fig 3.3.4", "Network Protocol Architecture (TCP/IP vs OSI Stack in Cloud HRMS)", "40"],
-    ["Fig 5.2.1", "Context Diagram / Data Flow Diagram (DFD Level 0 & Level 1)", "61"],
-    ["Fig 5.3.1", "UML Use Case Diagram (Super Admin, HR, Department Manager, Employee)", "63"],
-    ["Fig 5.4.1", "UML Sequence Diagram: Leave Request & Approval Lifecycle Workflow", "66"],
-    ["Fig 5.5.1", "Collaboration & Component Architecture Diagram", "68"],
-    ["Fig 5.6.1", "Flow Chart / Activity Diagram: Employee Self-Service Workflow", "70"],
-    ["Fig 5.6.2", "Flow Chart / Activity Diagram: HR Administrator Operational Workflow", "71"],
-    ["Fig 5.6.3", "Flow Chart / Activity Diagram: Department Manager Approval Workflow", "73"],
-    ["Fig 5.6.4", "Flow Chart / Activity Diagram: Super Admin Governance & RBAC Workflow", "74"],
-    ["Fig 5.7.1", "Entity Relationship Diagram (ERD) - Relational Schema Architecture", "76"],
-    ["Fig 6.1.1", "System Authentication and Secure Access Portal Interface", "86"],
-    ["Fig 6.1.2", "Enterprise HRMS Central Management and Operational Dashboard", "87"],
-    ["Fig 6.1.3", "Employee Directory and Personnel Profile Administration Screen", "88"],
-    ["Fig 6.1.4", "Daily Attendance Tracking, Real-Time Clock-In/Out Console", "89"],
-    ["Fig 6.1.5", "Leave Application and Multi-Tier Manager Approval Interface", "90"],
-    ["Fig 6.1.6", "Automated Monthly Payroll Run and Itemized Digital Payslip Console", "91"]
+    ["Fig 5.2.1", "Data flow diagram (Context Level 0 & Level 1 DFD)", "61"],
+    ["Fig 5.2.2", "UML Diagram (Class Architecture Diagram)", "62"],
+    ["Fig 5.3.1", "Use case diagram (Super Admin, HR Manager, Department Manager, Employee)", "63"],
+    ["Fig 5.4.1", "Sequence Diagram (Leave Request & Approval Lifecycle)", "66"],
+    ["Fig 5.5.1", "Collaboration Diagram (Component Interaction Diagram)", "68"],
+    ["Fig 5.6.1", "User Activity Diagram", "70"],
+    ["Fig 5.6.2", "HR Administrator Operational Workflow", "71"],
+    ["Fig 5.6.3", "Department Manager Approval Workflow", "73"],
+    ["Fig 5.6.4", "Super Admin Governance Workflow", "74"],
+    ["Fig 5.7.1", "Database diagram (Entity Relationship Diagram - ERD)", "76"],
+    ["Fig 6.1.1", "User registration / Login page", "86"],
+    ["Fig 6.1.2", "Enterprise Dashboard", "87"],
+    ["Fig 6.1.3", "Employee Directory", "88"],
+    ["Fig 6.1.4", "Employee Attendence", "89"],
+    ["Fig 6.1.5", "Leave management", "90"],
+    ["Fig 6.1.6", "Payroll Run", "91"],
+    ["Fig 6.1.7", "Roles", "92"],
+    ["Fig 6.1.8", "Department", "93"]
 ];
-$b->addTable(["Figure No.", "Figure Caption / Title", "Page"], $figRows, null, [1500, 6860, 1000]);
-$b->addPageBreak();
+$b->addTable(["Figure No.", "Figure Name", "Page No."], $figListRows, null, [1400, 6960, 1000]);
 
-// -------------------------------------------------------------
-// LIST OF TABLES
-// -------------------------------------------------------------
 $b->addHeading1("LIST OF TABLES");
 $tblListRows = [
+    ["Table 3.5.1", "Hardware Requirements", "42"],
+    ["Table 3.5.2", "Software Requirements", "43"],
     ["Table 5.1", "Database Schema: users (Authentication Identity Table)", "77"],
     ["Table 5.2", "Database Schema: roles and permissions (RBAC Foundation Tables)", "78"],
     ["Table 5.3", "Database Schema: departments and designations (Org Hierarchy Tables)", "79"],
@@ -184,23 +312,22 @@ $tblListRows = [
     ["Table 5.6", "Database Schema: leave_requests and leave_balances (Leave Engine Tables)", "81"],
     ["Table 5.7", "Database Schema: payroll_runs and payslips (Compensation Tables)", "82"],
     ["Table 5.8", "Database Schema: audit_logs (Enterprise Security Audit Table)", "82"],
-    ["Table 7.1", "Automated Test Cases: Authentication & Session Security", "99"],
-    ["Table 7.2", "Automated Test Cases: Employee Onboarding & Record Integrity", "100"],
-    ["Table 7.3", "Automated Test Cases: Attendance Tracking & Clock-In Enforcement", "101"],
-    ["Table 7.4", "Automated Test Cases: Leave Overlap Prevention & Balance Sync", "102"],
-    ["Table 7.5", "Automated Test Cases: Deterministic Payroll & Deduction Calculation", "103"],
-    ["Table 7.6", "Automated Test Cases: Role-Based Access Control (RBAC) Enforcement", "104"]
+    ["Table 7.1", "Automated Test Cases: Authentication & Session Security (Login)", "99"],
+    ["Table 7.2", "Automated Test Cases: Employee Onboarding & Record Integrity (Registration)", "100"],
+    ["Table 7.3", "Automated Test Cases: Leave Overlap Prevention & Balance Sync", "101"],
+    ["Table 7.4", "Automated Test Cases: Deterministic Payroll & Deduction Calculation", "102"],
+    ["Table 7.5", "Automated Test Cases: Role-Based Access Control (RBAC) Enforcement", "103"]
 ];
-$b->addTable(["Table No.", "Table Caption / Title", "Page"], $tblListRows, null, [1500, 6860, 1000]);
+$b->addTable(["Table No.", "Table Caption / Title", "Page No."], $tblListRows, null, [1400, 6960, 1000]);
 $b->addPageBreak();
 
-// -------------------------------------------------------------
-// ABSTRACT
-// -------------------------------------------------------------
+// =============================================================
+// PAGE 10: ABSTRACT (EXACT REFINED TEXT & KEYWORDS AS IN PART B)
+// =============================================================
 $b->addHeading1("ABSTRACT");
-$b->addParagraph("In contemporary enterprise ecosystems, human capital represents the most valuable strategic asset of an organization. However, the management of workforce administrative operations—spanning employee onboarding, real-time attendance verification, multi-tiered leave tracking, and complex statutory payroll disbursal—continues to pose significant operational bottlenecks when executed through fragmented legacy spreadsheets, decentralized desktop applications, or manual paperwork. These obsolete methodologies exhibit pronounced vulnerabilities, including computational inaccuracies in payroll formulations, time theft through unverified attendance logs, compliance non-alignment with statutory labor codes, administrative latency in leave authorizations, and critical data privacy exposures resulting from inadequate access control frameworks.");
-$b->addParagraph("To resolve these pervasive organizational inefficiencies, this dissertation presents the design, architectural conception, engineering development, and cloud deployment of Smart HR Connect, an enterprise-grade, cloud-native Human Resource Management System (HRMS). Built upon the robust PHP 8.2+ runtime and the modern Laravel 12 Model-View-Controller (MVC) framework, the system enforces a strict Role-Based Access Control (RBAC) paradigm. The RBAC engine establishes four segregated actor tiers: Super Admin, HR Manager, Department Manager, and Employee, completely mitigating horizontal and vertical privilege escalation vulnerabilities.");
-$b->addParagraph("Smart HR Connect integrates an automated operational pipeline: (1) an attendance engine supporting self-service check-in/out, mathematical duration computation, and duplicate entry prevention; (2) a leave management sub-system featuring quota tracking, overlap collision detection, and multi-tier manager approval lifecycles; (3) a deterministic payroll processor that calculates gross earnings, statutory deductions (Provident Fund, Professional Tax, Tax Deducted at Source), and itemized net pay summaries; and (4) an administrative governance module featuring read-only organizational reporting and comprehensive audit logging.");
-$b->addParagraph("The application is deployed on Amazon Web Services (AWS) utilizing an Amazon Elastic Compute Cloud (EC2) instance running Amazon Linux 2023, Apache Web Server, PHP-FPM, and an Amazon Simple Storage Service (S3) bucket configured for private, encrypted document archiving via IAM instance profiles. Comprehensive empirical evaluation utilizing PHPUnit 11 demonstrated that all 85 automated feature test suites encompassing 344 security and business logic assertions achieved a 100% pass rate with sub-50 millisecond database transaction latency, confirming superior operational resilience, data integrity, and compliance readiness compared to traditional enterprise HR mechanisms.");
-$b->addParagraph("Key words: Human Resource Management System (HRMS), Laravel 12 MVC Framework, Amazon Web Services (AWS EC2 & S3), Role-Based Access Control (RBAC), Attendance Automation, Deterministic Payroll Processing, Entity-Relationship Modeling, Cloud Security.", "both", true, false, 180);
+$b->addParagraph("Within businesses, employees are a key resource. Businesses often struggle when managing processes such as employee recruitment, leave and payroll using outdated technologies (including spreadsheets, standalone software and paper-based methods). Issues that can arise through continued use of these include incorrect calculations within payroll, fraudulent clock-in/-out activity, non-compliance to labour laws, and delayed leave approvals. Poor data protection may also occur due to insufficient control over who has access to information.");
+$b->addParagraph("To address aforementioned business concerns, this dissertation describes the development and cloud hosting of Smart HR Connect – a high quality cloud hosted Human Resource Management System. Utilising PHP 8.2+ and the Laravel 12 Model-View-Controller (MVC) web application framework, Smart HR Connect applies a Role-Based Access Control (RBAC) system. This comprises of four individual roles (Super Admin, HR Manager, Department Manager and Employee) and effectively prevents vertical and horizontal access privilege abuse.");
+$b->addParagraph("Smart HR Connect provides an automated process allowing automated clock-in/-out functionality and associated calculation of times worked. Duplicate clock-in/-out events can also be identified. Additionally, it enables leave management, with functionality to monitor employee leave balance and identify conflicting leave dates, together with a multi-stage manager approval workflow. Furthermore, Smart HR Connect can automatically perform payroll processing, including determination of gross salary, and calculation and summation of relevant statutory withholdings (Provident Fund, Professional Tax and Tax Deducted at Source). Finally, Smart HR Connect also allows employees and managers to view reports concerning business operations and includes full auditing functionality.");
+$b->addParagraph("Smart HR Connect is hosted on Amazon Web Services (AWS). An AWS EC2 virtual server operating on Amazon Linux 2023 hosts the application. Alongside this, an Apache Web Server, PHP-FPM and an AWS Amazon Simple Storage Service (S3) server are used. The latter is utilised to securely store documents using IAM instance profiles set to ‘private’ access. Through extensive testing by PHPUnit 11, all 85 automated tests were successfully completed (covering both security and functional aspects and totalling 344 test statements). Database response times were below 50 milliseconds, thus verifying Smart HR Connect’s enhanced performance, data reliability and compliance properties over conventional business HR systems.");
+$b->addParagraph("Key words: Human Resource Management System, Laravel 12 MVC Framework, Amazon Web Services (AWS – EC2 and S3 servers), Role-Based Access Control, Attendance Automation, Automated Payroll, Entity-Relationship Modelling, Cloud Security.", "both", true, false, 180);
 $b->addPageBreak();

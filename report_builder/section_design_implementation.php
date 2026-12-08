@@ -19,6 +19,8 @@ $b->addParagraph("Fig 5.2.1 illustrates the Context-Level (Level 0) and Level 1 
 
 $b->addImage("c:/xampp/htdocs/AWS-Based-Employee-HR-System-main/docs/diagrams/fig_dfd.png", "Fig 5.2.1: Context Diagram / Data Flow Diagram (DFD Level 0 & Level 1)");
 
+$b->addImage("c:/xampp/htdocs/AWS-Based-Employee-HR-System-main/docs/diagrams/fig_class_diagram.png", "Fig 5.2.2: UML Class Architecture Diagram - Domain Object Relationships");
+
 $b->addHeading2("9.3 Unified Modeling Language (UML) Diagrams");
 $b->addParagraph("Unified Modeling Language (UML) provides standardized graphical notations for specifying, visualizing, and documenting object-oriented software systems.");
 
@@ -234,4 +236,12 @@ $b->addImage("c:/xampp/htdocs/AWS-Based-Employee-HR-System-main/docs/diagrams/fi
 $b->addHeading3("10.2.6 Monthly Payroll Run and Itemized Payslip");
 $b->addParagraph("Fig 6.1.6 demonstrates the monthly payroll generation interface and itemized digital payslip, detailing basic pay, allowances (HRA, Special), and statutory deductions (PF, PT, TDS) with computed net salary.");
 $b->addImage("c:/xampp/htdocs/AWS-Based-Employee-HR-System-main/docs/diagrams/fig_screen_payroll.png", "Fig 6.1.6: Automated Monthly Payroll Run and Itemized Digital Payslip Console");
+
+$b->addHeading3("10.2.7 Roles and Permissions Management");
+$b->addParagraph("Fig 6.1.7 illustrates the Role-Based Access Control administration screen where administrators inspect defined access groups (Super Admin, HR Manager, Employee, Department Manager) and assign modular permissions.");
+$b->addImage("c:/xampp/htdocs/AWS-Based-Employee-HR-System-main/docs/diagrams/fig_screen_roles.png", "Fig 6.1.7: Roles and Permissions Management Interface");
+
+$b->addHeading3("10.2.8 Department Management Interface");
+$b->addParagraph("Fig 6.1.8 illustrates the organizational department management console, allowing administrators to configure corporate units, codes, and manager appointments.");
+$b->addImage("c:/xampp/htdocs/AWS-Based-Employee-HR-System-main/docs/diagrams/fig_screen_departments.png", "Fig 6.1.8: Department Management Console");
 $b->addPageBreak();

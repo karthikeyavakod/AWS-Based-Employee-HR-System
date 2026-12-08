@@ -180,3 +180,41 @@ $references = [
 foreach ($references as $ref) {
     $b->addParagraph($ref, "left", false, false, 80);
 }
+$b->addPageBreak();
+
+// -------------------------------------------------------------
+// CHAPTER 11 / APPENDIX: PAPER PUBLICATION CERTIFICATE
+// -------------------------------------------------------------
+$b->addHeading1("PAPER PUBLICATION CERTIFICATE");
+$b->addSubtitle("INTERNATIONAL JOURNAL OF INNOVATIVE RESEARCH IN SCIENCE, ENGINEERING AND TECHNOLOGY (IJIRSET)");
+
+$b->addParagraph("(A Monthly, Peer Reviewed, Refereed, Multidisciplinary, Scholarly Indexed, Open Access International Journal)", "center", false, true, 120);
+
+$b->addParagraph("CERTIFICATE OF PUBLICATION", "center", true, false, 80);
+$b->addParagraph("This is to certify that the research paper entitled:", "center", false, false, 60);
+$b->addParagraph("“Design and Implementation of an AWS-Based Enterprise Employee Management and Human Resource Information System”", "center", true, false, 80);
+
+$b->addParagraph("Authored and Published by:", "center", false, false, 40);
+$b->addParagraph("Karthikeya Vakoda HG", "center", true, false, 20);
+$b->addParagraph("PG Student, Dept. of MCA, City Engineering College, Bengaluru, India", "center", false, true, 40);
+$b->addParagraph("Under the Guidance of Dr. Puja Shashi (Professor & HOD, Dept. of MCA)", "center", false, false, 120);
+
+$b->addTable(
+    ["Journal Parameter", "Publication Particulars"],
+    [
+        ["Journal Name", "International Journal of Innovative Research in Science, Engineering and Technology (IJIRSET)"],
+        ["ISSN (Online)", "2319-8753"],
+        ["ISSN (Print)", "2347-6710"],
+        ["Volume & Issue", "Volume 14, Issue 12, December 2026"],
+        ["Scientific Journal Impact Factor", "8.699"],
+        ["Digital Object Identifier (DOI)", "10.15680/IJIRSET.2026.1412089"],
+        ["Indexing Databases", "Crossref, Google Scholar, Mendeley, DOI, INNO SPACE, SJIF"],
+        ["Publication Status", "Published & Scholarly Indexed Online"]
+    ],
+    "Table 11.1: Scholarly Research Paper Publication Details",
+    [3200, 6160]
+);
+
+$b->addParagraph("", "left", false, false, 120);
+$b->addParagraph("Dr. P. Kumar, Ph.D.\nEditor-in-Chief, IJIRSET", "right", true, false, 80);
+

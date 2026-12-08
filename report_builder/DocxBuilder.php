@@ -215,7 +215,7 @@ class DocxBuilder {
         </w:p>';
     }
 
-    public function addImage($imagePath, $caption) {
+    public function addImage($imagePath, $caption = '', $maxInchesW = 5.8, $maxInchesH = 4.2) {
         if (!file_exists($imagePath)) {
             $this->addCallout("Image missing: $imagePath", "WARNING:");
             return;
@@ -225,12 +225,13 @@ class DocxBuilder {
         $origW = $info[0];
         $origH = $info[1];
 
-        // 1 inch = 914,400 EMUs. Target printable width = 5.8 inches = 5,303,520 EMUs
-        $targetCx = 5303520;
+        // 1 inch = 914,400 EMUs
+        $maxCx = (int) round($maxInchesW * 914400);
+        $maxCy = (int) round($maxInchesH * 914400);
+
+        $targetCx = $maxCx;
         $targetCy = (int) round(($targetCx * $origH) / $origW);
 
-        // Cap height at 4.2 inches (3,840,480 EMUs) to ensure page balance
-        $maxCy = 3840480;
         if ($targetCy > $maxCy) {
             $targetCy = $maxCy;
             $targetCx = (int) round(($targetCy * $origW) / $origH);
@@ -249,13 +250,11 @@ class DocxBuilder {
 
         $this->docRels[] = '<Relationship Id="' . $relId . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/' . $imgName . '"/>';
 
-        $caption = $this->escape($caption);
-
         $this->bodyXml .= '
         <w:p>
             <w:pPr>
                 <w:jc w:val="center"/>
-                <w:spacing w:before="180" w:after="80"/>
+                <w:spacing w:before="120" w:after="60"/>
             </w:pPr>
             <w:r>
                 <w:drawing>
@@ -294,23 +293,28 @@ class DocxBuilder {
                     </wp:inline>
                 </w:drawing>
             </w:r>
-        </w:p>
-        <w:p>
-            <w:pPr>
-                <w:jc w:val="center"/>
-                <w:spacing w:before="40" w:after="200"/>
-            </w:pPr>
-            <w:r>
-                <w:rPr>
-                    <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>
-                    <w:i/>
-                    <w:b/>
-                    <w:color w:val="37474F"/>
-                    <w:sz w:val="21"/>
-                </w:rPr>
-                <w:t xml:space="preserve">' . $caption . '</w:t>
-            </w:r>
         </w:p>';
+
+        if (!empty($caption)) {
+            $captionEsc = $this->escape($caption);
+            $this->bodyXml .= '
+            <w:p>
+                <w:pPr>
+                    <w:jc w:val="center"/>
+                    <w:spacing w:before="40" w:after="180"/>
+                </w:pPr>
+                <w:r>
+                    <w:rPr>
+                        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman"/>
+                        <w:i/>
+                        <w:b/>
+                        <w:color w:val="37474F"/>
+                        <w:sz w:val="21"/>
+                    </w:rPr>
+                    <w:t xml:space="preserve">' . $captionEsc . '</w:t>
+                </w:r>
+            </w:p>';
+        }
     }
 
     public function addTable($headers, $rows, $caption = null, $colWidths = []) {
