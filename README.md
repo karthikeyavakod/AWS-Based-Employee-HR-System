@@ -1,4 +1,4 @@
-# Smart HR Connect
+other# Smart HR Connect
 
 Smart HR Connect is a Laravel-based human resources management system (HRMS). It provides role- and permission-controlled HR administration and an employee self-service portal.
 
@@ -39,19 +39,24 @@ Dependency versions and scripts are defined in [`composer.json`](composer.json) 
 
 ```mermaid
 flowchart LR
-    Browser[Administrator or employee browser]
-    SG[EC2 security group<br/>HTTP 80 / HTTPS 443]
-    Apache[Apache web server<br/>document root: public/]
-    PHP[PHP-FPM<br/>Laravel 12]
-    App[Controllers, Form Requests,<br/>middleware and services]
-    DB[(SQLite file on EC2 EBS<br/>or configured MySQL)]
-    S3[(Private Amazon S3 bucket<br/>optional object storage)]
-    IAM[EC2 instance profile<br/>IAM permissions]
+    User["Employee or administrator browser"]
+    Security["EC2 security group<br/>HTTP 80 / HTTPS 443"]
+    Apache["Apache web server<br/>public/ document root"]
+    Runtime["PHP-FPM runtime<br/>PHP 8.2+"]
+    Laravel["Laravel 12 application"]
+    Boundary["Routes, middleware,<br/>Form Requests"]
+    Logic["Controllers and domain services"]
+    ORM["Eloquent ORM"]
+    DB[("SQLite on EC2 EBS<br/>or configured MySQL")]
+    Storage[("Private Amazon S3<br/>optional object storage")]
+    IAM["EC2 IAM instance profile"]
 
-    Browser --> SG --> Apache --> PHP --> App
-    App <--> DB
-    App -. optional, requires S3 adapter<br/>and application storage code .-> S3
-    IAM -. supplies temporary credentials .-> App
+    User -->|HTTPS| Security --> Apache --> Runtime --> Laravel
+    Laravel --> Boundary --> Logic
+    Logic --> ORM --> DB
+    ORM -->|Blade response| User
+    Logic -. Only after S3 integration .-> Storage
+    IAM -. Temporary credentials .-> Logic
 ```
 
 In the simple EC2 setup below, the application and SQLite database are on one EC2 instance; S3 is a separate private object store, not a database or a public website host. The current application does not yet read or write S3 objects.
@@ -83,63 +88,170 @@ This describes the implementation structure; it does not claim a particular team
 
 These diagrams summarize the main system behavior; the database diagram is an overview, with the [full ERD](docs/database/erd.md) available separately.
 
+#### Generated PNG diagrams
+
+| Diagram | Asset |
+|---|---|
+| System architecture | [fig_laravel_arch.png](docs/diagrams/fig_laravel_arch.png) |
+| AWS deployment architecture | [fig_cloud_arch.png](docs/diagrams/fig_cloud_arch.png) |
+| Data flow | [fig_dfd.png](docs/diagrams/fig_dfd.png) |
+| Use case | [fig_usecase.png](docs/diagrams/fig_usecase.png) |
+| UML class diagram | [fig_class_diagram.png](docs/diagrams/fig_class_diagram.png) |
+| Leave request sequence | [fig_sequence.png](docs/diagrams/fig_sequence.png) |
+| Leave request collaboration | [fig_collaboration.png](docs/diagrams/fig_collaboration.png) |
+| Database ERD | [fig_erd.png](docs/diagrams/fig_erd.png) |
+
 #### Data flow
 
 ```mermaid
 flowchart LR
-    U[Employee or HR user] -->|HTTP request| W[Browser / Blade UI]
-    W -->|Validate and authorize| L[Laravel routes and middleware]
-    L --> C[Controllers and HR services]
-    C <--> D[(SQLite or MySQL)]
-    C -. selected sensitive events .-> A[Audit log]
-    C -->|Page or feedback| W
+    Employee["Employee"]
+    Admin["HR, department manager,<br/>or super admin"]
+    UI["Browser / Blade UI"]
+    Access["Authentication and<br/>permission middleware"]
+    Request["Validated HTTP request"]
+    App["Controllers and HR services"]
+    Data[("SQLite or MySQL")]
+    Audit["Audit log"]
+    Response["Rendered page or redirect"]
+
+    Employee -->|Self-service request| UI
+    Admin -->|Administration request| UI
+    UI -->|HTTP| Access --> Request --> App
+    App <-->|Eloquent read/write| Data
+    App -. Sensitive operations .-> Audit
+    App -->|View data or feedback| Response --> UI
 ```
 
 #### Activity diagram
 
 ```mermaid
 flowchart TD
-    Start([Start]) --> Login[Sign in]
-    Login --> Access{Active and authorized?}
-    Access -- No --> Denied[Show access error] --> End([End])
-    Access -- Yes --> Task[Choose HR or employee task]
-    Task --> Submit[Submit request]
-    Submit --> Valid{Input valid?}
-    Valid -- No --> Fix[Correct form] --> Submit
-    Valid -- Yes --> Save[Process and save data]
-    Save --> Audit[Log sensitive changes if needed]
-    Audit --> Result[Show result]
-    Result --> End
+    Start(["Start"])
+    Login["Sign in"]
+    Auth{"Active account and<br/>valid password?"}
+    Password{"Password change<br/>required?"}
+    Change["Change password"]
+    Access{"Task permission<br/>authorized?"}
+    Task["Choose HR or employee task"]
+    Submit["Submit form"]
+    Valid{"Request data valid?"}
+    Fix["Correct form"]
+    Save["Process and save data"]
+    Audit{"Sensitive operation?"}
+    Log["Write audit log"]
+    Result["Show success or failure"]
+    End(["End"])
+
+    Start --> Login --> Auth
+    Auth -->|No| Result --> End
+    Auth -->|Yes| Password
+    Password -->|Yes| Change --> Access
+    Password -->|No| Access
+    Access -->|No| Result
+    Access -->|Yes| Task --> Submit --> Valid
+    Valid -->|No| Fix --> Submit
+    Valid -->|Yes| Save --> Audit
+    Audit -->|Yes| Log --> Result
+    Audit -->|No| Result
 ```
 
 #### Use cases
 
 ```mermaid
 flowchart LR
-    E[Employee] --> P((View profile and announcements))
-    E --> T((Check in or out))
-    E --> L((Request leave))
-    D[Department Manager] --> R((Review leave and attendance))
-    H[HR Manager] --> R
-    H --> M((Manage employees and payroll))
-    S[Super Admin] --> A((Manage roles and permissions))
-    S --> M
+    Employee["Employee"]
+    Manager["Department Manager"]
+    HR["HR Manager"]
+    Admin["Super Admin"]
+
+    subgraph "Employee portal"
+        Profile(("View profile"))
+        Password(("Change password"))
+        Attendance(("Check in / out"))
+        Leave(("Submit leave request"))
+        Payslip(("View paid payslip"))
+        Announcement(("Read announcements"))
+    end
+
+    subgraph "HR operations"
+        Organization(("Manage departments and employees"))
+        HRAttendance(("Manage attendance"))
+        LeaveReview(("Approve or reject leave"))
+        Payroll(("Create and manage payroll"))
+        Report(("View read-only reports"))
+        Search(("Search employees"))
+    end
+
+    subgraph "Administration"
+        RBAC(("Manage roles and permissions"))
+        Announce(("Publish announcements"))
+        Audit(("Review audit logs"))
+    end
+
+    Employee --> Profile
+    Employee --> Password
+    Employee --> Attendance
+    Employee --> Leave
+    Employee --> Payslip
+    Employee --> Announcement
+
+    Manager --> LeaveReview
+    Manager --> HRAttendance
+    Manager --> Search
+
+    HR --> Organization
+    HR --> HRAttendance
+    HR --> LeaveReview
+    HR --> Payroll
+    HR --> Report
+    HR --> Announce
+    HR --> Search
+
+    Admin --> RBAC
+    Admin --> Organization
+    Admin --> Payroll
+    Admin --> Audit
 ```
 
 #### UML class diagram
 
 ```mermaid
 classDiagram
-    User "*" -- "*" Role
-    Role "*" -- "*" Permission
-    User "0..1" -- "0..1" Employee
+    class User
+    class Role
+    class Permission
+    class Employee
+    class Department
+    class DepartmentManager
+    class Designation
+    class Attendance
+    class AttendanceCorrection
+    class LeaveType
+    class LeaveRequest
+    class LeaveBalance
+    class SalaryComponent
+    class EmployeeSalaryStructure
+    class PayrollRun
+    class Payslip
+    class PayslipItem
+    class CompanyAnnouncement
+    class AuditLog
+
+    User "*" -- "*" Role : role_user
+    Role "*" -- "*" Permission : permission_role
+    User "0..1" -- "0..1" Employee : profile
+    Department "1" -- "*" DepartmentManager
+    User "1" -- "*" DepartmentManager
     Department "1" -- "*" Employee
     Department "1" -- "*" Designation
     Designation "1" -- "*" Employee
     Employee "1" -- "*" Attendance
+    Employee "1" -- "*" AttendanceCorrection
     Employee "1" -- "*" LeaveRequest
     LeaveType "1" -- "*" LeaveRequest
     Employee "1" -- "*" LeaveBalance
+    LeaveType "1" -- "*" LeaveBalance
     Employee "1" -- "*" EmployeeSalaryStructure
     SalaryComponent "1" -- "*" EmployeeSalaryStructure
     PayrollRun "1" -- "*" Payslip
@@ -153,59 +265,98 @@ classDiagram
 ```mermaid
 sequenceDiagram
     actor Employee
-    actor HR
-    participant App as Laravel app
+    actor Approver as HR or Department Manager
+    participant UI as Blade UI
+    participant MW as Auth and Permission Middleware
+    participant App as Leave Controller
     participant Service as LeaveRequestService
-    participant DB as Database
-    Employee->>App: Submit leave request
-    App->>Service: Validate and create
-    Service->>DB: Save as pending
+    participant DB as SQLite or MySQL
+
+    Employee->>UI: Open leave request form
+    Employee->>UI: Submit dates, type, and reason
+    UI->>MW: POST leave request
+    MW->>MW: Validate session and leave.create permission
+    MW->>App: Authorized request
+    App->>Service: Validate and create pending request
+    Service->>DB: Check overlaps and leave balance
+    DB-->>Service: Availability data
+    Service->>DB: Insert pending leave request
     DB-->>Service: Saved request
     Service-->>App: Pending request
-    App-->>Employee: Request confirmation
-    HR->>App: Approve request
-    App->>Service: Approve
-    Service->>DB: Update request and leave balance
-    DB-->>Service: Updated request and balance
-    Service-->>App: Approved request
-    App-->>HR: Approval confirmation
+    App-->>UI: Success response
+    UI-->>Employee: Request submitted
+
+    Approver->>UI: Open pending leave requests
+    UI->>MW: Review and approve/reject
+    MW->>App: Authorized leave.approve or leave.reject request
+    App->>Service: Process review decision
+    alt Approved
+        Service->>DB: Update status and used leave balance
+    else Rejected
+        Service->>DB: Update status and preserve balance
+    end
+    DB-->>Service: Updated records
+    Service-->>App: Review result
+    App-->>UI: Success response
+    UI-->>Approver: Request reviewed
 ```
 
 #### Collaboration diagram
 
 ```mermaid
 flowchart LR
-    E[Employee] -->|1. Submit leave| UI[Browser]
-    UI -->|2. POST request| C[Leave controller]
-    C -->|3. Create / approve| S[Leave service]
-    S -->|4. Save request| DB[(Database)]
-    HR[HR / Manager] -->|5. Review| UI
-    UI -->|6. Approve| C
-    S -->|7. Update balance| DB
-    C -->|8. Show result| UI
+    Employee["Employee"]
+    Approver["HR / Department Manager"]
+    UI["Browser / Blade UI"]
+    Routes["Web routes"]
+    Middleware["Auth and permission checks"]
+    Controller["Leave request controller"]
+    Service["LeaveRequestService"]
+    Database[("Database")]
+    Audit["Audit log"]
+
+    Employee -->|1. Submit request| UI
+    UI -->|2. POST request| Routes
+    Routes -->|3. Dispatch| Middleware
+    Middleware -->|4. Authorized| Controller
+    Controller -->|5. Validate and process| Service
+    Service -->|6. Save pending request| Database
+    Approver -->|7. Review request| UI
+    UI -->|8. Approve or reject| Middleware
+    Middleware -->|9. Authorized| Controller
+    Controller -->|10. Apply decision| Service
+    Service -->|11. Update request and balance| Database
+    Service -. 12. Log selected changes .-> Audit
+    Service -->|13. Return result| Controller
+    Controller -->|14. Render feedback| UI
 ```
 
 #### Core database design
 
 ```mermaid
 erDiagram
-    USERS }o--o{ ROLES : role_user
-    ROLES }o--o{ PERMISSIONS : permission_role
-    USERS o|--o| EMPLOYEES : profile
-    DEPARTMENTS ||--o{ EMPLOYEES : contains
-    DEPARTMENTS ||--o{ DESIGNATIONS : defines
-    DESIGNATIONS ||--o{ EMPLOYEES : assigns
-    EMPLOYEES ||--o{ ATTENDANCES : records
-    EMPLOYEES ||--o{ LEAVE_REQUESTS : submits
-    LEAVE_TYPES ||--o{ LEAVE_REQUESTS : classifies
-    EMPLOYEES ||--o{ LEAVE_BALANCES : owns
-    LEAVE_TYPES ||--o{ LEAVE_BALANCES : tracks
-    EMPLOYEES ||--o{ EMPLOYEE_SALARY_STRUCTURES : assigned
-    SALARY_COMPONENTS ||--o{ EMPLOYEE_SALARY_STRUCTURES : configures
-    PAYROLL_RUNS ||--o{ PAYSLIPS : generates
-    EMPLOYEES ||--o{ PAYSLIPS : receives
-    PAYSLIPS ||--o{ PAYSLIP_ITEMS : contains
-    SALARY_COMPONENTS ||--o{ PAYSLIP_ITEMS : itemizes
+    USERS }o--o{ ROLES : "role_user"
+    ROLES }o--o{ PERMISSIONS : "permission_role"
+    USERS o|--o| EMPLOYEES : "profile"
+    USERS ||--o{ DEPARTMENT_MANAGERS : "manages"
+    DEPARTMENTS ||--o{ DEPARTMENT_MANAGERS : "assigned_to"
+    DEPARTMENTS ||--o{ EMPLOYEES : "contains"
+    DEPARTMENTS ||--o{ DESIGNATIONS : "defines"
+    DESIGNATIONS ||--o{ EMPLOYEES : "assigns"
+    EMPLOYEES ||--o{ ATTENDANCES : "records"
+    EMPLOYEES ||--o{ ATTENDANCE_CORRECTIONS : "requests"
+    EMPLOYEES ||--o{ LEAVE_REQUESTS : "submits"
+    LEAVE_TYPES ||--o{ LEAVE_REQUESTS : "classifies"
+    EMPLOYEES ||--o{ LEAVE_BALANCES : "owns"
+    LEAVE_TYPES ||--o{ LEAVE_BALANCES : "tracks"
+    EMPLOYEES ||--o{ EMPLOYEE_SALARY_STRUCTURES : "has"
+    SALARY_COMPONENTS ||--o{ EMPLOYEE_SALARY_STRUCTURES : "configures"
+    PAYROLL_RUNS ||--o{ PAYSLIPS : "generates"
+    EMPLOYEES ||--o{ PAYSLIPS : "receives"
+    PAYSLIPS ||--o{ PAYSLIP_ITEMS : "contains"
+    SALARY_COMPONENTS ||--o{ PAYSLIP_ITEMS : "itemizes"
+    USERS ||--o{ COMPANY_ANNOUNCEMENTS : "publishes"
+    USERS ||--o{ AUDIT_LOGS : "acts_as_subject"
 ```
 
 ### Main source folders
