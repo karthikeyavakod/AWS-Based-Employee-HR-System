@@ -28,7 +28,7 @@ A student can be assigned to multiple faculty members independently. Attendance 
 ## System Architecture
 
 ```mermaid
-flowchart LR
+flowchart TD
     User[Student, Faculty or HOD browser]
     Apache[Apache 2.4]
     PHP[PHP 8 Application]
