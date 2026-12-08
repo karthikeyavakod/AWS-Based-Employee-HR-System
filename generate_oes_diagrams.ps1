@@ -150,65 +150,53 @@ $c.G.DrawLine($linkPen, 720, 260, 610, 499)
 $c.G.DrawLine($linkPen, 720, 280, 610, 549)
 Save-Canvas $c "oes_usecase.png"
 
-# Exam sequence
-$c = New-Canvas 920 520
-$c.G.DrawString("Fig 4: UML Sequence Diagram - Exam Submission and Grading", $titleFont, $titleBrush, 20, 15)
+# Compact top-to-bottom sequence diagram
+$c = New-Canvas 860 590
+$c.G.DrawString("OES Exam Sequence", $titleFont, $titleBrush, 20, 15)
 $actors = @(
-    @(30, "Student"),
-    @(190, "Exam Controller"),
-    @(350, "PHP Services"),
-    @(510, "Database"),
-    @(670, "Faculty / HOD")
+    @(20, "Student"),
+    @(230, "OES App"),
+    @(440, "Database"),
+    @(650, "Faculty / HOD")
 )
-foreach ($actor in $actors) {
-    Draw-Box $c.G $actor[0] 55 150 40 $actor[1] "" "#E8F0FE" "#1A73E8"
+$centers = @(90, 300, 510, 720)
+for ($i = 0; $i -lt $actors.Length; $i++) {
+    Draw-Box $c.G $actors[$i][0] 55 140 38 $actors[$i][1] "" "#E8F0FE" "#1A73E8"
 }
 $lifePen = New-Object System.Drawing.Pen([System.Drawing.Color]::LightGray, 1.5)
 $lifePen.DashStyle = [System.Drawing.Drawing2D.DashStyle]::Dash
-foreach ($x in @(105,265,425,585,745)) { $c.G.DrawLine($lifePen, $x, 95, $x, 480) }
-Draw-Arrow $c.G 105 120 265 120 "#1A73E8" "1: Open approved exam"
-Draw-Arrow $c.G 265 150 425 150 "#F9AB00" "2: Validate time window"
-Draw-Arrow $c.G 425 180 585 180 "#1E8E3E" "3: Load questions"
-Draw-Arrow $c.G 585 210 425 210 "#5F6368" "4: Exam data"
-Draw-Arrow $c.G 105 250 265 250 "#1A73E8" "5: Submit or autosave answers"
-Draw-Arrow $c.G 265 280 425 280 "#F9AB00" "6: Grade objective answers"
-Draw-Arrow $c.G 425 310 585 310 "#1E8E3E" "7: Save answers and result"
-Draw-Arrow $c.G 745 350 425 350 "#D93025" "8: Evaluate coding answers"
-Draw-Arrow $c.G 745 390 425 390 "#D93025" "9: Publish approved result"
-Draw-Arrow $c.G 425 420 585 420 "#1E8E3E" "10: Issue certificate when eligible"
-Draw-Arrow $c.G 585 450 105 450 "#1E8E3E" "11: Certificate ID and verification QR"
+foreach ($x in $centers) { $c.G.DrawLine($lifePen, $x, 93, $x, 555) }
+Draw-Arrow $c.G 720 125 300 125 "#F9AB00" "Create and approve exam"
+Draw-Arrow $c.G 90 180 300 180 "#1A73E8" "Start exam"
+Draw-Arrow $c.G 300 235 510 235 "#1E8E3E" "Load exam"
+Draw-Arrow $c.G 90 290 300 290 "#1A73E8" "Autosave and submit"
+Draw-Arrow $c.G 300 345 510 345 "#1E8E3E" "Save answers and score"
+Draw-Arrow $c.G 720 400 300 400 "#D93025" "Grade and publish result"
+Draw-Arrow $c.G 300 455 510 455 "#1E8E3E" "Store published result"
+Draw-Arrow $c.G 300 510 90 510 "#1A73E8" "Show result and certificate"
 Save-Canvas $c "oes_sequence.png"
 
-# Activity diagram
-$c = New-Canvas 920 520
-$c.G.DrawString("Fig 5: Exam Lifecycle Activity Diagram", $titleFont, $titleBrush, 20, 15)
+# Compact top-to-bottom activity diagram
+$c = New-Canvas 720 650
+$c.G.DrawString("OES Exam Activity", $titleFont, $titleBrush, 20, 15)
 $steps = @(
-    "Sign in",
     "Faculty creates exam",
     "HOD approves exam",
-    "Student starts exam",
-    "Submit or time expires",
-    "Auto-grade objective items",
-    "Faculty grades coding",
+    "Student takes timed exam",
+    "Answers autosaved and submitted",
+    "Auto-grade and review coding",
     "HOD publishes result",
-    "Generate certificate"
+    "Issue certificate if score is at least 35%"
 )
+$x = 170
+$boxW = 380
+$boxH = 48
+$startY = 60
 for ($i = 0; $i -lt $steps.Length; $i++) {
-    $row = [Math]::Floor($i / 3)
-    $col = $i % 3
-    $x = 100 + $col * 250
-    $y = 70 + $row * 120
-    Draw-Box $c.G $x $y 210 60 ("Step " + ($i + 1)) $steps[$i] "#E8F0FE" "#1A73E8"
+    $y = $startY + ($i * 78)
+    Draw-Box $c.G $x $y $boxW $boxH ("Step " + ($i + 1)) $steps[$i] "#E8F0FE" "#1A73E8"
     if ($i -gt 0) {
-        $prevRow = [Math]::Floor(($i - 1) / 3)
-        $prevCol = ($i - 1) % 3
-        $px = 100 + $prevCol * 250 + 210
-        $py = 70 + $prevRow * 120 + 30
-        if ($prevRow -eq $row) {
-            Draw-Arrow $c.G $px $py $x $($y + 30) "#1A73E8"
-        } else {
-            Draw-Arrow $c.G ($x + 105) $($y - 60) ($x + 105) $y "#1A73E8"
-        }
+        Draw-Arrow $c.G ($x + ($boxW / 2)) ($y - 30) ($x + ($boxW / 2)) $y "#1A73E8"
     }
 }
 Save-Canvas $c "oes_activity.png"

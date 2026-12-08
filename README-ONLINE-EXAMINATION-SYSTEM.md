@@ -97,28 +97,20 @@ flowchart TD
 ## Exam and Grading Sequence
 
 ```mermaid
-flowchart TD
-    Create["Faculty creates exam"]
-    Submit["Submit for HOD approval"]
-    Approve["HOD approves exam"]
-    Student["Student takes timed exam"]
-    Save["Autosave answers"]
-    SubmitExam["Submit or time expires"]
-    Objective["Objective answers graded"]
-    Coding{"Coding answers?"}
-    Manual["Faculty grades coding"]
-    Publish["HOD publishes result"]
-    Eligible{"Score at least 35%?"}
-    Certificate["Generate and verify certificate"]
+sequenceDiagram
+    actor Student
+    participant App as OES App
+    participant DB as Database
+    actor Staff as Faculty / HOD
 
-    Create --> Submit --> Approve --> Student
-    Student --> Save --> SubmitExam --> Objective --> Coding
-    Coding -->|Yes| Manual --> Publish
-    Coding -->|No| Publish
-    Publish --> Eligible
-    Eligible -->|Yes| Certificate
-    Eligible -->|No| End(["End"])
-    Certificate --> End
+    Staff->>App: Create and approve exam
+    Student->>App: Start exam
+    App->>DB: Load exam
+    Student->>App: Autosave and submit answers
+    App->>DB: Save answers and score
+    Staff->>App: Grade coding and publish result
+    App->>DB: Store published result
+    App-->>Student: Show result and eligible certificate
 ```
 
 ## Activity Diagram
@@ -126,33 +118,16 @@ flowchart TD
 ```mermaid
 flowchart TD
     Start(["Start"])
-    Login["Sign in"]
-    Role{"Role?"}
-    Student["Take timed exam"]
-    Faculty["Create questions and exam"]
-    HOD["Approve or reject exam"]
-    Answers["Submit or autosave answers"]
-    Objective{"Coding questions?"}
-    Manual["Faculty grades coding answers"]
-    Submit["Calculate and save score"]
+    Create["Faculty creates exam"]
+    Approve["HOD approves exam"]
+    Take["Student takes timed exam"]
+    Submit["Answers autosaved and submitted"]
+    Grade["Auto-grade and review coding"]
     Publish["HOD publishes result"]
-    Eligible{"Score at least 35%?"}
-    Certificate["Generate Silver, Gold, or Platinum certificate"]
-    Verify["Create SHA-256 token and QR code"]
+    Certificate["Issue certificate if score is at least 35%"]
     End(["End"])
 
-    Start --> Login --> Role
-    Role -->|Student| Student --> Answers
-    Role -->|Faculty| Faculty --> HOD
-    Role -->|HOD| HOD
-    HOD -->|Approved| Student
-    HOD -->|Rejected| End
-    Answers -->|Time expires or submitted| Objective
-    Objective -->|Yes| Manual --> Submit
-    Objective -->|No| Submit
-    Submit --> Publish --> Eligible
-    Eligible -->|Yes| Certificate --> Verify --> End
-    Eligible -->|No| End
+    Start --> Create --> Approve --> Take --> Submit --> Grade --> Publish --> Certificate --> End
 ```
 
 ## Core Database ERD
